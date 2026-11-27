@@ -2,7 +2,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --rightbar-width: 480px;
+  --rightbar-width: 340px;
 }
 
 .scrollbar-hover::-webkit-scrollbar {

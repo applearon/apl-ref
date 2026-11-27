@@ -416,6 +416,7 @@ export class Room {
 
         // Match Status
         document.getElementById('cur-match-status').textContent = this.status
+        document.getElementById('cur-match-queue-mode').textContent = this.queue_mode
 
         // Chat
         document.getElementById("chat-messages").innerHTML = '<div id="no-messages" class="text-gray-500 dark:text-gray-400 text-sm italic">No messages yet...</div>'
