@@ -14,6 +14,8 @@ New Features:
 - resize scores or starting size or something to make it not scroll down when scores are added
     - (make it scroll in its own thing?)
     - Add Accuracy somewhere too
+    - Compact it + add commas
+    - Add Score history
 - Add Map Stats (length, cs, ar, etc) somewhere (maybe only current?)
 - Colours for player state
 - Coloured player names (per team) + refs different colour
@@ -31,6 +33,8 @@ Bugs
 - addref is broken?
 - Able to brick on authentication: https://discord.com/channels/1074126777582096394/1550882179226275932/1551999920104542289
 # 1.0 Blocking Issues
+- Aiki fixes
+  - font
 - Notification sounds
     - All players ready (or spectating)
     - MatchEnded
