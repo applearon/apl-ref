@@ -500,7 +500,7 @@ document.getElementById('invite-player-confirm').addEventListener('click', async
     const username = str('popup-invite-username')
     let user_id = int('popup-invite-userid')
     if (username) {
-        const user = (await window.api.api.GetUser(username)).data;
+        const user = await room.GetUser(username, true);
         console.log("wow,", user)
         user_id = user.id
     }
@@ -552,7 +552,7 @@ document.getElementById('invite-ref-confirm').addEventListener('click', async ()
     const username = str('ref-invite-username')
     let user_id = int('ref-invite-userid')
     if (username) {
-        const user = (await window.api.api.GetUser(username)).data;
+        const user = await room.GetUser(username);
         user_id = user.id
     }
     const result = await osu.AddReferee(room.id, user_id)

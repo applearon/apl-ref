@@ -98,7 +98,7 @@ export class Room {
         user_id = idFromUsername(user_id, this.players, this.refs) ?? user_id
         let user = this.players[user_id] ?? this.refs[user_id]
         if (user != undefined) {
-            // presence handlers just miss refs all the time so cache refs in players and refs 
+            // in case the player was erroneously added to refs instead of players 
             if (normal) this.players[user_id] = user
             return user
         } else {
