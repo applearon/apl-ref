@@ -346,10 +346,14 @@ export class Room {
         
         const chatbox = document.getElementById("chat-messages")
         chatbox.appendChild(clone)
-
-        if (chatbox.scrollHeight - chatbox.scrollTop - chatbox.clientHeight < 50) {
-            chatbox.scrollTop = chatbox.scrollHeight;
-        }
+    }
+    newChatMsg(msg, username, pfp, timestamp) {
+        this.msg_history.push({type: "chat", data: [msg, username, pfp, timestamp], timestamp: timestamp})
+        if (!this.active) return
+        const chatbox = document.getElementById("chat-messages")
+        const at_bottom = chatbox.scrollHeight - chatbox.scrollTop - chatbox.clientHeight < 50
+        this.addChatMsg(msg, username, pfp, timestamp)
+        if (at_bottom) chatbox.scrollTop = chatbox.scrollHeight
     }
     sendNotification(type) { // type unused for now, all the same
         let tab = document.getElementById("tabs").querySelector(`[data-room_id="${this.id}"]`)
@@ -419,7 +423,10 @@ export class Room {
         document.getElementById('cur-match-queue-mode').textContent = this.queue_mode
 
         // Chat
-        document.getElementById("chat-messages").innerHTML = '<div id="no-messages" class="text-gray-500 dark:text-gray-400 text-sm italic">No messages yet...</div>'
+        const chatbox = document.getElementById("chat-messages")
+        const at_bottom = chatbox.scrollHeight - chatbox.scrollTop - chatbox.clientHeight < 50
+        const scroll = chatbox.scrollTop
+        chatbox.innerHTML = '<div id="no-messages" class="text-gray-500 dark:text-gray-400 text-sm italic">No messages yet...</div>'
         for (const msg of this.msg_history) {
             if (msg.type == "chat") {
                 this.addChatMsg(...msg.data)
@@ -429,15 +436,11 @@ export class Room {
                 const clone = template.content.cloneNode(true);
                 
                 clone.querySelector('.sys-message').textContent = msg.data
-                
-                const chatbox = document.getElementById("chat-messages")
-                chatbox.appendChild(clone)
 
-                if (chatbox.scrollHeight - chatbox.scrollTop - chatbox.clientHeight < 50) {
-                    chatbox.scrollTop = chatbox.scrollHeight;
-                }
+                chatbox.appendChild(clone)
             }
         }
+        chatbox.scrollTop = at_bottom ? chatbox.scrollHeight : scroll
         // Match Control
         if (this.status == "Playing") {
             document.getElementById("abort-match-btn").textContent = "Abort Match";
