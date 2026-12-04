@@ -772,10 +772,8 @@ window.api.api.onChatMessage(async buffer => {
         if (r != undefined) {
             //console.log("ohmygah")
             console.log(msg.sender_id, msg.content)
-            let user = (await room.GetUser(msg.sender_id)).user
-            //room.addChatMsg(msg.content, user.username, user.avatar_url)
-            r.msg_history.push({type: "chat", data: [msg.content, user.username, user.avatar_url, msg.timestamp], timestamp: msg.timestamp})
-            room.updateUI() // TODO: remove this line
+            let user = (await r.GetUser(msg.sender_id)).user
+            r.newChatMsg(msg.content, user.username, user.avatar_url, msg.timestamp)
             //if (!commandHandler(user.username, msg.content)) addChatMsg(msg.content, user.username, user.avatar_url)
         }
     }
