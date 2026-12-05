@@ -84,6 +84,8 @@ export class Room {
         this.showRoomActions()
 
         this.timer_countdown_id = null
+        this.default_timer_msg = "Timer";
+        this.timer_msg = this.default_timer_msg;
         
     }
     updateMode() {
@@ -300,14 +302,21 @@ export class Room {
         if (cur == null) verboseMods.appendChild(clone)
     }
     startTimer(seconds, msg) {
-        clearInterval(this.timer_countdown_id);
         osu.StartTimer(this.id, {duration: seconds, reason: msg})
+    }
+    startInternalTimer(seconds, msg) {
+        this.timer_msg = msg
+        clearInterval(this.timer_countdown_id);
         let elapsed = 0
         this.timer_countdown_id = setInterval(() => {
             if (elapsed >= seconds) {
                 clearInterval(this.timer_countdown_id)
                 this.timer_countdown_id = null
                 return;
+            } else {
+                // TODO: maybe don't make this edit manually idk
+                this.time_left = seconds - elapsed
+                this.updateUI()
             }
             elapsed += 1;
         }, 1000)
@@ -319,6 +328,8 @@ export class Room {
             clearInterval(this.timer_countdown_id);
             //this.addSystemMsg("Timer countdown aborted.");
             this.timer_countdown_id = null;
+            this.time_left = '';
+            this.timer_msg = this.default_timer_msg;
         }
     }
     addSystemMsg(msg) {
@@ -439,6 +450,12 @@ export class Room {
         } else {
             document.getElementById("abort-match-btn").textContent = "Cancel Timer";
         }
+
+        // Timer
+        //if (this.timer_countdown_id != null) {
+        document.getElementById('cur-match-timer').textContent = this.time_left;
+        document.getElementById('cur-match-timer-name').textContent = `${this.timer_msg}: `;
+        //}
     }
     close() {
         document.getElementById("playlist-items").innerHTML = ""
@@ -600,15 +617,21 @@ export class EventQueue {
                 case "UserTeamChanged": {
                     this.room.players[data.user_id].team = data.team
                 } break;
-                case "CountdownStarted":
+                case "CountdownStarted": {
+                    let msg = "Timer";
                     if (data.type == "match_start") {
+                        msg = "Match Start";
                         this.room.stopTimer();
+                    } else {
+                        msg = data.reason;
                     }
+                    this.room.startInternalTimer(data.seconds, msg);
                     this.room.addSystemMsg(data.type == "timer" ? `Timer Started for ${data.seconds} seconds.` : `Starting in ${data.seconds} seconds.`);
-                    break;
-                case "CountdownStopped":
+                } break;
+                case "CountdownStopped": {
+                    this.room.stopTimer()
                     this.room.addSystemMsg(data.type == "timer" ? "Timer Stopped." : "Start Aborted.");
-                    break;
+                } break;
                 case "MatchStarted": {
                     this.room.status = "Playing"
                 } break;
