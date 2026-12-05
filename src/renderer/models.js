@@ -299,24 +299,15 @@ export class Room {
         mod_div.dataset.user_id = user_id
         if (cur == null) verboseMods.appendChild(clone)
     }
-    startTimer(seconds) {
+    startTimer(seconds, msg) {
         clearInterval(this.timer_countdown_id);
-        const informTimes = [30, 15, 10, 5]
-        window.api.api.SendMessage(this.chat_channel_id, `Started a countdown for ${seconds} seconds`)
+        osu.StartTimer(this.id, {duration: seconds, reason: msg})
         let elapsed = 0
         this.timer_countdown_id = setInterval(() => {
-            //console.log(elapsed, seconds)
             if (elapsed >= seconds) {
                 clearInterval(this.timer_countdown_id)
-                window.api.api.SendMessage(this.chat_channel_id, "The countdown has ended.")
                 this.timer_countdown_id = null
                 return;
-            }
-            if (informTimes.includes(seconds - elapsed) || (seconds - elapsed) % 60 == 0) {
-                let msg = "The countdown has "
-                msg += (seconds-elapsed) >= 60 ? `${Math.floor((seconds - elapsed) / 60)} minutes ` : ""
-                msg += (seconds - elapsed) % 60 != 0 ? `${(seconds - elapsed) % 60} seconds remaining.` : "remaining."
-                window.api.api.SendMessage(this.chat_channel_id, msg)
             }
             elapsed += 1;
         }, 1000)
@@ -324,8 +315,9 @@ export class Room {
     }
     stopTimer() {
         if (this.timer_countdown_id != null) {
+            osu.StopTimer(this.id)
             clearInterval(this.timer_countdown_id);
-            this.addSystemMsg("Timer countdown aborted.");
+            //this.addSystemMsg("Timer countdown aborted.");
             this.timer_countdown_id = null;
         }
     }
@@ -609,9 +601,13 @@ export class EventQueue {
                     this.room.players[data.user_id].team = data.team
                 } break;
                 case "CountdownStarted":
-                    this.room.stopTimer();
+                    if (data.type == "match_start") {
+                        this.room.stopTimer();
+                    }
+                    this.room.addSystemMsg(data.type == "timer" ? `Timer Started for ${data.seconds} seconds.` : `Starting in ${data.seconds} seconds.`);
                     break;
                 case "CountdownStopped":
+                    this.room.addSystemMsg(data.type == "timer" ? "Timer Stopped." : "Start Aborted.");
                     break;
                 case "MatchStarted": {
                     this.room.status = "Playing"

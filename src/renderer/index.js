@@ -119,7 +119,7 @@ async function cmdRunner(room_id, cmd, ...args) {
 
         }, // CUSTOM COMMAND
         "timer": () => {
-            room.startTimer(parseInt(args[0]));
+            room.startTimer(parseInt(args.shift()), args.join(' '));
         },
         "aborttimer": () => { // TODO for this and the button, dont make it erroneously osu.StopMatchCountdown
             osu.StopMatchCountdown(room_id)
