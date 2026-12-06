@@ -634,14 +634,17 @@ export class EventQueue {
                 } break;
                 case "MatchStarted": {
                     this.room.status = "Playing"
+                    this.room.addSystemMsg("The match has started!");
                 } break;
                 case "MatchAborted": {
                     this.room.status = "Aborted"
                     this.room.sendNotification("aborted")
+                    this.room.addSystemMsg("Match aborted.");
                 } break;
                 case "MatchCompleted": {
                     this.room.status = "Idle"
                     this.room.sendNotification("completed")
+                    this.room.addSystemMsg("The match has completed.");
                 } break;
                 case "RollCompleted": {
                     let user = await this.room.GetUser(data.user_id)
