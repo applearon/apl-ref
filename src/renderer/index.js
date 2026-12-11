@@ -698,6 +698,7 @@ document.getElementById('close-room-btn').addEventListener('click', async () => 
 // Messaging
 
 let history_indexes = {}
+let history_drafts = {}
 
 function historyLines() {
     return JSON.parse(sessionStorage.getItem(`chat_history_${room.id}`) ?? '[]')
@@ -731,11 +732,12 @@ document.getElementById('chat-input').addEventListener('keydown', (event) => { /
     let index = history_indexes[room.id] ?? lines.length
     if (event.key === 'ArrowUp' && index > 0) {
         event.preventDefault()
+        if (index == lines.length) history_drafts[room.id] = str('chat-input')
         document.getElementById('chat-input').value = lines[--index]
     } else if (event.key === 'ArrowDown' && index < lines.length) {
         event.preventDefault()
         index++
-        document.getElementById('chat-input').value = lines[index] ?? ''
+        document.getElementById('chat-input').value = lines[index] ?? history_drafts[room.id] ?? ''
     }
     history_indexes[room.id] = index
 })
