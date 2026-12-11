@@ -704,12 +704,33 @@ function historyLines() {
     return JSON.parse(sessionStorage.getItem(`chat_history_${room.id}`) ?? '[]')
 }
 
+function renderHistory(lines, index) {
+    const browsing = index < lines.length
+    document.getElementById('chat-history').classList.toggle('hidden', !browsing)
+    if (!browsing) return
+    const list = document.getElementById('chat-history-list')
+    list.replaceChildren(...lines.map((line, i) => {
+        const item = document.createElement('div')
+        item.textContent = line
+        item.className = `px-3 py-1 truncate cursor-pointer ${i == index ? 'bg-blue-500 text-white' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'}`
+        item.addEventListener('mousedown', (event) => {
+            event.preventDefault()
+            history_indexes[room.id] = i
+            document.getElementById('chat-input').value = line
+            renderHistory(lines, i)
+        })
+        return item
+    }))
+    list.children[index].scrollIntoView({ block: 'nearest' })
+}
+
 document.getElementById('chat-send-btn').addEventListener('click', async () => {
     const message = str('chat-input').trim()
     if (message) {
         const lines = historyLines()
         history_indexes[room.id] = lines.push(message)
         sessionStorage.setItem(`chat_history_${room.id}`, JSON.stringify(lines))
+        renderHistory(lines, lines.length)
     }
     if(commandHandler(message)) {
         document.getElementById('chat-input').value = ''
@@ -738,8 +759,17 @@ document.getElementById('chat-input').addEventListener('keydown', (event) => { /
         event.preventDefault()
         index++
         document.getElementById('chat-input').value = lines[index] ?? history_drafts[room.id] ?? ''
+    } else if (event.key === 'Escape' && index < lines.length) {
+        event.preventDefault()
+        index = lines.length
+        document.getElementById('chat-input').value = history_drafts[room.id] ?? ''
     }
     history_indexes[room.id] = index
+    renderHistory(lines, index)
+})
+
+document.getElementById('chat-input').addEventListener('blur', () => {
+    document.getElementById('chat-history').classList.add('hidden')
 })
 
 // ── Debug ──────────────────────────────────────────────────────────────────
