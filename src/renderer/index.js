@@ -697,14 +697,25 @@ document.getElementById('close-room-btn').addEventListener('click', async () => 
 
 // Messaging
 
+let history_indexes = {}
+
+function historyLines() {
+    return JSON.parse(sessionStorage.getItem(`chat_history_${room.id}`) ?? '[]')
+}
+
 document.getElementById('chat-send-btn').addEventListener('click', async () => {
-    // str('chat-input')
-    if(commandHandler(str('chat-input').trim())) {
+    const message = str('chat-input').trim()
+    if (message) {
+        const lines = historyLines()
+        history_indexes[room.id] = lines.push(message)
+        sessionStorage.setItem(`chat_history_${room.id}`, JSON.stringify(lines))
+    }
+    if(commandHandler(message)) {
         document.getElementById('chat-input').value = ''
         return;
     }
-    if (room.chat_channel_id != "" && str('chat-input').trim()) {
-        window.api.api.SendMessage(room.chat_channel_id, str('chat-input'))
+    if (room.chat_channel_id != "" && message) {
+        window.api.api.SendMessage(room.chat_channel_id, message)
         document.getElementById('chat-input').value = ''
     } else {
         console.log("not sending msg")
@@ -714,7 +725,19 @@ document.getElementById('chat-send-btn').addEventListener('click', async () => {
 document.getElementById('chat-input').addEventListener('keydown', (event) => { // clicks when press enter
     if (event.key === 'Enter') {
         document.getElementById('chat-send-btn').click()
+        return
     }
+    const lines = historyLines()
+    let index = history_indexes[room.id] ?? lines.length
+    if (event.key === 'ArrowUp' && index > 0) {
+        event.preventDefault()
+        document.getElementById('chat-input').value = lines[--index]
+    } else if (event.key === 'ArrowDown' && index < lines.length) {
+        event.preventDefault()
+        index++
+        document.getElementById('chat-input').value = lines[index] ?? ''
+    }
+    history_indexes[room.id] = index
 })
 
 // ── Debug ──────────────────────────────────────────────────────────────────
