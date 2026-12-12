@@ -358,7 +358,13 @@
             <div id="no-messages" class="text-gray-500 dark:text-gray-400 text-sm italic">No messages yet...</div>
           </div>
           <div class="flex gap-2">
-            <input id="chat-input" type="text" class="flex-1 border border-gray-300 dark:border-gray-600 rounded px-3 py-2 text-sm bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-100" placeholder="Type a message..." />
+            <div class="relative flex-1">
+              <div id="chat-history" class="hidden absolute bottom-full left-0 right-0 mb-1 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 shadow-lg text-sm overflow-hidden">
+                <div id="chat-history-list" class="scrollbar-hover max-h-28 overflow-y-auto"></div>
+                <div class="px-3 py-1 border-t border-gray-200 dark:border-gray-600 text-xs text-gray-500 dark:text-gray-400"><kbd class="px-1 rounded border border-gray-300 dark:border-gray-600 font-sans">Esc</kbd> cancel</div>
+              </div>
+              <input id="chat-input" type="text" class="w-full border border-gray-300 dark:border-gray-600 rounded px-3 py-2 text-sm bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-100" placeholder="Type a message..." />
+            </div>
             <button id="chat-send-btn" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded text-sm">Send</button>
           </div>
       </div>
